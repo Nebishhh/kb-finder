@@ -439,6 +439,12 @@ next request.
 - Error and limit logs are fixed strings plus an error class and
   code. Request bodies, query text and the password never reach a
   log.
+- Vercel Web Analytics runs on production deploys only (`VERCEL_ENV`
+  exactly `production`). It sends page views only; every URL is
+  reduced to `/`, `/gate` or `/other` with no query string or hash
+  before it leaves the browser, and custom events are dropped. Vercel
+  also collects the referrer, geolocation and device details
+  (DECISIONS.md, 2026-12-13). There is no on-page notice.
 
 ## Evaluation
 

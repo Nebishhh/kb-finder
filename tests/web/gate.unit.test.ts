@@ -416,7 +416,7 @@ describe("proxy", () => {
   it("has a constant matcher", () => {
     expect(proxyConfig).toEqual({
       matcher: [
-        "/((?!(?:api/search|api/gate|api/health|gate|_next/static|_next/image|favicon\\.ico|icon\\.svg)(?:/|$)).*)",
+        "/((?!(?:api/search|api/gate|api/health|gate|_vercel|_next/static|_next/image|favicon\\.ico|icon\\.svg)(?:/|$)).*)",
       ],
     });
   });
@@ -429,6 +429,8 @@ describe("proxy", () => {
     "/api/health",
     "/api/health?x=1",
     "/gate",
+    "/_vercel/insights/script.js",
+    "/_vercel/insights/view",
     "/_next/static/chunks/app.js",
     "/_next/image?url=%2Fx.png&w=64&q=75",
     "/favicon.ico",
@@ -449,6 +451,9 @@ describe("proxy", () => {
     "/api/health-x",
     "/api/healthcheck",
     "/api/other",
+    "/_vercelx",
+    "/_vercel-x",
+    "/x/_vercel",
     "/favicon.icon",
     "/icon.svgx",
     "/icons.svg",

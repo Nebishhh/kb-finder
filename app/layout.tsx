@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next } from "next/font/google";
 
+import { analyticsEnabled } from "@/lib/analytics/config";
+
+import Analytics from "./analytics";
 import "./globals.css";
 
 // next/font downloads the font at build time and serves it from this site:
@@ -40,6 +43,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </a>
           </footer>
         </div>
+        {/* Vercel Web Analytics, production only (lib/analytics/config.ts). */}
+        {analyticsEnabled({ VERCEL_ENV: process.env.VERCEL_ENV }) && <Analytics />}
       </body>
     </html>
   );
