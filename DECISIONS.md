@@ -1651,3 +1651,68 @@ with 503 until the owner restores the project in the Supabase dashboard.
 
 No migration, no grant change. Retrieval, ranking and embeddings are
 unchanged.
+
+## 2026-12-13: Vercel Web Analytics, page views only
+
+The owner wants to know how many people use KB Finder, how often and on
+what devices. This lifts the line "No analytics, tracking or third-party
+scripts" from D7 (revised again, 2026-10-05). Umami Cloud was considered
+first; its free plan allows one website, already in use, so the choice
+is Vercel Web Analytics, which the project already deploys on. There is
+no on-page notice.
+
+**Setup.** `@vercel/analytics` 2.0.1, pinned exactly. The root layout
+renders a client component only when `VERCEL_ENV` is exactly
+`production`, so nothing is rendered or loaded locally, in tests or on
+preview deploys. It calls the package's generic `inject()` with
+`mode: "production"` and a `beforeSend` hook. The script is Vercel's
+same-origin `/_vercel/insights/script.js`. proxy.ts excludes the
+`_vercel` segment so the script and its page views also work on /gate
+before sign-in; nothing of ours lives under it.
+
+**Why inject() and not the Next.js component.** The package's Next.js
+`Analytics` component sends its own `route` and `path` in a separate
+pageview call that `beforeSend` never sees: `path` is the raw pathname,
+and on a page with no dynamic segments `route` is built from the query
+parameters (for example `/gate?x=gate` gives the route `/[x]`).
+`inject()` sends neither.
+
+**What is sent.** `beforeSend` (lib/analytics/before-send.ts) drops every
+event that is not a page view, so no custom event can leave the browser,
+and reduces every URL to the origin plus exactly `/`, `/gate` or
+`/other`, with no query string and no hash. The app's own URLs never
+carry user input: the query and the password travel only in POST bodies,
+and the gate redirect is always bare `/gate`. The reduction also covers
+URLs typed or pasted by hand. No custom events are ever called.
+
+**What Vercel receives and keeps.** Per Vercel's Web Analytics privacy
+page: event timestamp, URL (here only the three values above), "Dynamic
+Path", referrer, "Query Params (Filtered)" (none here, since the URL has
+no query string), geolocation (country, region, city), device OS and
+version, browser and version, device type, and script version. No
+third-party cookies; visitors are identified by a hash of the incoming
+request, and visitor sessions are discarded after 24 hours. The page
+does not say outright that IP addresses are never stored.
+
+**Referrer.** It cannot be removed: the package's `beforeSend` event has
+only `type` and `url`, and Vercel's served script collects the referrer
+itself. Accepted. Browsers send only the origin for cross-site referrers
+by default (the strict-origin-when-cross-origin policy), and our own URLs
+never carry user input, so a same-site referrer is one of our pages.
+
+**Reading the data.** Vercel records city and device type. With a small
+user base those can come close to identifying a person, so the data is
+read as usage counts only (visits, page views, device mix), never to
+work out who used the app or when. Searches per day are already counted
+in kb_rate_counters; there is no search event.
+
+**Unconfirmed until the first production deploy.** What "Dynamic Path"
+holds when no route is sent; that client-side navigation (sign-in, then
+/) is counted; that a /gate visit before sign-in is counted; and that a
+signed-in visit to `/?test=1` shows as `/`. Hobby plan: 50,000 events a
+month shared across the account, 1-month reporting window, collection
+pauses at the cap. The owner enables Web Analytics in the Vercel
+dashboard and redeploys.
+
+No change to retrieval, ranking, embeddings, the gate, the caps or the
+database.
