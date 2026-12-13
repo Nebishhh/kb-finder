@@ -434,6 +434,7 @@ db_fingerprint.py --settings; hosted values are unverified.
 **D9: Manual pause check.**
 The Supabase free tier pauses after 7 idle days. The project owner
 checks it by hand before demos; no keep-alive job.
+Superseded on 2026-12-13 by the daily keep-alive ping (see that entry).
 
 **D10: RLS policies for kb_app.**
 RLS stays on for every table. RLS with no policies would block kb_app
@@ -1619,3 +1620,34 @@ The 36 cases have now been scored twice and are a seen practice set.
 Any confirmation needs a new held-out set and its own frozen rule,
 stated before scoring and including a top-10 metric. Limits are as
 listed in the eval v2 rules entry.
+
+## 2026-12-13: Daily keep-alive ping (supersedes D9)
+
+D9 relied on the owner checking by hand, before demos, that the free-tier
+Supabase project had not paused after 7 idle days. That no longer covers
+it: coworkers now use KB Finder daily, and the owner is away over breaks,
+when nobody would notice a pause or be there to restore the project.
+
+**Ping.** GET /api/health runs one `select 1` through the existing kb_app
+pool and returns 200 `{"ok":true}`. It needs `Authorization: Bearer
+<CRON_SECRET>`, which Vercel Cron sends; anything else, or an unset or
+blank CRON_SECRET, is 401. A database error or a ping slower than 5 s is
+503 `{"ok":false}`, logged as a fixed string plus the error class and
+code only. The 5 s timeout applies to this ping only; the shared pool
+settings are unchanged. The route makes no OpenAI call, runs no search,
+does not count against the search cap or the failed-login cap, reads no
+body and logs nothing on success. proxy.ts excludes /api/health so the
+ping never reaches the access gate.
+
+**Schedule.** vercel.json runs it once a day at 0 12 * * * (UTC), the
+Hobby plan limit; Hobby may run it at any time within that hour. Only
+the owner sets CRON_SECRET, in Vercel's environment settings.
+
+**Not confirmed.** It is not confirmed that Supabase counts a `select 1`
+through the pooler as activity that resets the 7-day idle timer. The
+first check is the project dashboard after a week with no other use.
+The cron cannot revive a project that is already paused: its pings fail
+with 503 until the owner restores the project in the Supabase dashboard.
+
+No migration, no grant change. Retrieval, ranking and embeddings are
+unchanged.
