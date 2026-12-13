@@ -361,6 +361,30 @@ times; devices already holding a valid cookie keep working. Page
 requests without a valid cookie redirect to `/gate`; `/api/search`
 checks the cookie itself and is the real boundary.
 
+Keep-alive ping: `GET /api/health` (`app/api/health/route.ts`,
+`lib/health/`), called once a day by Vercel Cron (`vercel.json`,
+`0 12 * * *`) so the free-tier Supabase project does not pause. In
+order:
+
+1. Auth. `CRON_SECRET` unset or blank: 401 `{"error":"Unauthorized"}`
+   for every request, logged as `health config error: CRON_SECRET
+   missing`. Otherwise the `Authorization` header must be exactly
+   `Bearer <CRON_SECRET>` (constant-time, both sides hashed), or 401
+   `{"error":"Unauthorized"}`.
+2. Ping. One `select 1` through the shared kb_app pool, with a 5 s
+   timeout for this ping only (it covers waiting for a connection; the
+   pool settings are unchanged). A database error, a bad result or the
+   timeout: 503 `{"ok":false}`, logged as `health failed: <class>
+   <code>` (errorSummary; never the message).
+3. Success: 200 `{"ok":true}`. Nothing is logged.
+
+Every response body is fixed and sent with `Cache-Control: no-store`.
+The route reads no body, makes no OpenAI call, runs no search and
+counts against neither daily cap. proxy.ts excludes `/api/health`, so
+the access gate never sees it. It is not confirmed that Supabase counts
+the ping as activity, and it cannot revive a project that has already
+paused (DECISIONS.md, 2026-12-13).
+
 KBF02 server-side check (`lib/search/semantic.ts`):
 `kb_search_semantic` raises KBF02 only when no row exists for the
 config sha256. Before embedding, the server also reads that

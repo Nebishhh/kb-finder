@@ -128,7 +128,7 @@ The test cases are in `eval/cases.json`.
 - **No abstention.** Semantic always returns results, even for problems the KB doesn't cover. The UI says so.
 - **Small eval set** (see above).
 - **Semantic reruns can differ slightly.** Query embeddings aren't cached, by design.
-- **Free-tier hosting** pauses after 7 idle days.
+- **Free-tier hosting** pauses after 7 idle days. A daily Vercel Cron ping to `/api/health` runs `select 1` to prevent that, but it isn't confirmed that Supabase counts it as activity, and it can't revive a project that has already paused.
 
 **What's next**
 - **Eval v2.** About 50 new queries written blind, ideally by other people in their own words, with labels and the decision rule fixed before any run. It gates the next two items.

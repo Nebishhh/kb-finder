@@ -14,6 +14,7 @@ const CLEARED = [
   "ACCESS_PASSWORD",
   "GATE_COOKIE_SECRET",
   "DATABASE_CA_PEM",
+  "CRON_SECRET",
 ] as const;
 
 export const blockedFetch = (): Promise<Response> =>
