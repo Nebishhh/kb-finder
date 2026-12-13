@@ -1706,13 +1706,14 @@ read as usage counts only (visits, page views, device mix), never to
 work out who used the app or when. Searches per day are already counted
 in kb_rate_counters; there is no search event.
 
-**Unconfirmed until the first production deploy.** What "Dynamic Path"
-holds when no route is sent; that client-side navigation (sign-in, then
-/) is counted; that a /gate visit before sign-in is counted; and that a
-signed-in visit to `/?test=1` shows as `/`. Hobby plan: 50,000 events a
-month shared across the account, 1-month reporting window, collection
-pauses at the cap. The owner enables Web Analytics in the Vercel
-dashboard and redeploys.
+**Verified on production (2026-12-13).** A signed-in visit to `/?test=1`
+was recorded as `/`, with no query string stored. A /gate visit before
+sign-in was counted. Signed-in page views on `/` were counted. "Dynamic
+Path" is empty: the Routes view shows no route data, because `inject()`
+sends no route. Visitors are counted per request hash, so an incognito
+window on the same machine and network counts as the same visitor.
+Hobby plan: 50,000 events a month shared across the account, 1-month
+reporting window, collection pauses at the cap.
 
 No change to retrieval, ranking, embeddings, the gate, the caps or the
 database.
