@@ -10,6 +10,7 @@ import RootLayout from "@/app/layout";
 import { analyticsEnabled } from "@/lib/analytics/config";
 import { beforeSend, OTHER_PATH, reducePath } from "@/lib/analytics/before-send";
 import { startAnalytics, type InjectFn } from "@/lib/analytics/start";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 // Offline. The client component renders nothing and injects on the client,
 // so the layout test swaps it for a visible marker. tests/web/setup.ts clears
@@ -65,9 +66,18 @@ describe("root layout", () => {
     expect(html.split(MARKER)).toHaveLength(2);
   });
 
-  it("never puts a script tag in the server HTML", () => {
+  // Analytics is injected on the client and never appears in the server HTML.
+  // The one allowed script is the inline theme init script: no src, and its
+  // body exactly THEME_INIT_SCRIPT. Any other script fails.
+  it("allows only the theme init script in the server HTML", () => {
     process.env.VERCEL_ENV = "production";
-    expect(renderLayout()).not.toMatch(/<script/i);
+    const html = renderLayout();
+    expect(html.match(/<script/gi)).toHaveLength(1);
+    const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)];
+    expect(scripts).toHaveLength(1);
+    const [, attributes, body] = scripts[0];
+    expect(attributes).not.toMatch(/\bsrc\b/i);
+    expect(body).toBe(THEME_INIT_SCRIPT);
   });
 });
 
