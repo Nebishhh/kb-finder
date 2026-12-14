@@ -1,5 +1,7 @@
-/* KB Finder: plain CSS with custom properties. Light is the default; dark
-   follows the system setting. There is no theme toggle. */
+/* KB Finder: plain CSS with custom properties. Light is the default. With no
+   saved choice the page follows the system setting (the media query below);
+   the header toggle saves a choice as data-theme="light|dark" on <html>, which
+   wins over the system. The two dark blocks must stay identical (a test checks). */
 
 :root {
   color-scheme: light dark;
@@ -26,8 +28,27 @@
   --seg-short: 20px;
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #161a1c;
+  --ink: #e4e8e6;
+  --muted: #9ba3a1;
+  --rule: #2e3437;
+  --link: #8aaeff;
+  --link-hover: #b3caff;
+  --input-border: #737c7f;
+  --field: #1d2225;
+  --button-disabled: #2a3033;
+  --button-disabled-ink: #9ba3a1;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --canvas: #161a1c;
     --ink: #e4e8e6;
     --muted: #9ba3a1;
@@ -133,7 +154,7 @@ a:hover {
 
 .site-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 16px 0 15px;
@@ -142,6 +163,69 @@ a:hover {
 
 .brand {
   font-weight: 600;
+}
+
+.header-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Theme toggle: a quiet icon button in the header. The 40px hit area has
+   negative margins so the header keeps its height and the icon sits flush with
+   the right edge of the column. */
+.theme-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: -10px -10px -10px 0;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  color: var(--ink);
+}
+
+.theme-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The icon shows what a click switches to: the moon in light, the sun in dark. */
+.theme-icon--sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon--sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .theme-icon--moon {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-icon--sun {
+    display: block;
+  }
+
+  :root:not([data-theme]) .theme-icon--moon {
+    display: none;
+  }
 }
 
 .mode-label {

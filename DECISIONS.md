@@ -1619,3 +1619,17 @@ The 36 cases have now been scored twice and are a seen practice set.
 Any confirmation needs a new held-out set and its own frozen rule,
 stated before scoring and including a top-10 metric. Limits are as
 listed in the eval v2 rules entry.
+
+## 2026-12-13: Theme toggle (supersedes "no toggle" from 2026-10-05)
+
+A small sun/moon button in the header, on the login and search pages,
+lets a visitor override the system theme. With nothing saved the page
+follows the system, as before. A click switches to the opposite of the
+current theme and saves it in the browser's localStorage under
+`kb-theme` (`light` or `dark`). A click that lands on the system's own
+theme clears the saved value, so the page follows the system again.
+Nothing is sent to the server: no cookie, no database, no account. Dark
+colors now apply from `data-theme` on `<html>`, with the media query as
+the fallback when nothing is saved. A small inline script in the head
+applies the saved value before first paint. `proxy.ts`, the gate and the
+API are unchanged. No new dependencies.
