@@ -4,6 +4,9 @@ import { useState, type ReactNode } from "react";
 
 import type { SearchResponse } from "@/lib/search/handler";
 
+import { HolidayGreeting } from "./holiday";
+import ThemeToggle from "./theme-toggle";
+
 // The API returns up to 50 results; the UI shows the first 10 (SPEC.md).
 const DISPLAY_COUNT = 10;
 
@@ -236,10 +239,14 @@ export default function SearchClient({ mode }: { mode: string }) {
     <>
       <header className="site-header">
         <span className="brand">KB Finder</span>
-        <span className="mode-label">{modeLabel(mode)}</span>
+        <div className="header-end">
+          <span className="mode-label">{modeLabel(mode)}</span>
+          <ThemeToggle />
+        </div>
       </header>
       <main className="page">
         <div className="intro">
+          <HolidayGreeting />
           <h1>From a messy issue to the closest article.</h1>
           <p className="lede">Help articles use IT terms. You don&apos;t have to.</p>
           <p className="helper">

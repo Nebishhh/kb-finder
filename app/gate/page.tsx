@@ -1,5 +1,7 @@
 import { gateEnvFrom, resolveGateConfig } from "@/lib/gate/cookie";
 
+import { HolidayGreeting } from "../holiday";
+import ThemeToggle from "../theme-toggle";
 import GateForm from "./gate-form";
 
 // Read the gate config per request, never at build time.
@@ -12,9 +14,11 @@ export default function GatePage() {
     <>
       <header className="site-header">
         <span className="brand">KB Finder</span>
+        <ThemeToggle />
       </header>
       <main className="page">
         <div className="intro">
+          <HolidayGreeting />
           <h1>From a messy issue to the closest article.</h1>
           <p className="lede">Help articles use IT terms. You don&apos;t have to.</p>
           <p className="helper">
