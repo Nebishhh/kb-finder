@@ -434,6 +434,7 @@ db_fingerprint.py --settings; hosted values are unverified.
 **D9: Manual pause check.**
 The Supabase free tier pauses after 7 idle days. The project owner
 checks it by hand before demos; no keep-alive job.
+Superseded on 2026-12-13 by the daily keep-alive ping (see that entry).
 
 **D10: RLS policies for kb_app.**
 RLS stays on for every table. RLS with no policies would block kb_app
@@ -1619,6 +1620,103 @@ The 36 cases have now been scored twice and are a seen practice set.
 Any confirmation needs a new held-out set and its own frozen rule,
 stated before scoring and including a top-10 metric. Limits are as
 listed in the eval v2 rules entry.
+
+## 2026-12-13: Daily keep-alive ping (supersedes D9)
+
+D9 relied on the owner checking by hand, before demos, that the free-tier
+Supabase project had not paused after 7 idle days. That no longer covers
+it: coworkers now use KB Finder daily, and the owner is away over breaks,
+when nobody would notice a pause or be there to restore the project.
+
+**Ping.** GET /api/health runs one `select 1` through the existing kb_app
+pool and returns 200 `{"ok":true}`. It needs `Authorization: Bearer
+<CRON_SECRET>`, which Vercel Cron sends; anything else, or an unset or
+blank CRON_SECRET, is 401. A database error or a ping slower than 5 s is
+503 `{"ok":false}`, logged as a fixed string plus the error class and
+code only. The 5 s timeout applies to this ping only; the shared pool
+settings are unchanged. The route makes no OpenAI call, runs no search,
+does not count against the search cap or the failed-login cap, reads no
+body and logs nothing on success. proxy.ts excludes /api/health so the
+ping never reaches the access gate.
+
+**Schedule.** vercel.json runs it once a day at 0 12 * * * (UTC), the
+Hobby plan limit; Hobby may run it at any time within that hour. Only
+the owner sets CRON_SECRET, in Vercel's environment settings.
+
+**Not confirmed.** It is not confirmed that Supabase counts a `select 1`
+through the pooler as activity that resets the 7-day idle timer. The
+first check is the project dashboard after a week with no other use.
+The cron cannot revive a project that is already paused: its pings fail
+with 503 until the owner restores the project in the Supabase dashboard.
+
+No migration, no grant change. Retrieval, ranking and embeddings are
+unchanged.
+
+## 2026-12-13: Vercel Web Analytics, page views only
+
+The owner wants to know how many people use KB Finder, how often and on
+what devices. This lifts the line "No analytics, tracking or third-party
+scripts" from D7 (revised again, 2026-10-05). Umami Cloud was considered
+first; its free plan allows one website, already in use, so the choice
+is Vercel Web Analytics, which the project already deploys on. There is
+no on-page notice.
+
+**Setup.** `@vercel/analytics` 2.0.1, pinned exactly. The root layout
+renders a client component only when `VERCEL_ENV` is exactly
+`production`, so nothing is rendered or loaded locally, in tests or on
+preview deploys. It calls the package's generic `inject()` with
+`mode: "production"` and a `beforeSend` hook. The script is Vercel's
+same-origin `/_vercel/insights/script.js`. proxy.ts excludes the
+`_vercel` segment so the script and its page views also work on /gate
+before sign-in; nothing of ours lives under it.
+
+**Why inject() and not the Next.js component.** The package's Next.js
+`Analytics` component sends its own `route` and `path` in a separate
+pageview call that `beforeSend` never sees: `path` is the raw pathname,
+and on a page with no dynamic segments `route` is built from the query
+parameters (for example `/gate?x=gate` gives the route `/[x]`).
+`inject()` sends neither.
+
+**What is sent.** `beforeSend` (lib/analytics/before-send.ts) drops every
+event that is not a page view, so no custom event can leave the browser,
+and reduces every URL to the origin plus exactly `/`, `/gate` or
+`/other`, with no query string and no hash. The app's own URLs never
+carry user input: the query and the password travel only in POST bodies,
+and the gate redirect is always bare `/gate`. The reduction also covers
+URLs typed or pasted by hand. No custom events are ever called.
+
+**What Vercel receives and keeps.** Per Vercel's Web Analytics privacy
+page: event timestamp, URL (here only the three values above), "Dynamic
+Path", referrer, "Query Params (Filtered)" (none here, since the URL has
+no query string), geolocation (country, region, city), device OS and
+version, browser and version, device type, and script version. No
+third-party cookies; visitors are identified by a hash of the incoming
+request, and visitor sessions are discarded after 24 hours. The page
+does not say outright that IP addresses are never stored.
+
+**Referrer.** It cannot be removed: the package's `beforeSend` event has
+only `type` and `url`, and Vercel's served script collects the referrer
+itself. Accepted. Browsers send only the origin for cross-site referrers
+by default (the strict-origin-when-cross-origin policy), and our own URLs
+never carry user input, so a same-site referrer is one of our pages.
+
+**Reading the data.** Vercel records city and device type. With a small
+user base those can come close to identifying a person, so the data is
+read as usage counts only (visits, page views, device mix), never to
+work out who used the app or when. Searches per day are already counted
+in kb_rate_counters; there is no search event.
+
+**Verified on production (2026-12-13).** A signed-in visit to `/?test=1`
+was recorded as `/`, with no query string stored. A /gate visit before
+sign-in was counted. Signed-in page views on `/` were counted. "Dynamic
+Path" is empty: the Routes view shows no route data, because `inject()`
+sends no route. Visitors are counted per request hash, so an incognito
+window on the same machine and network counts as the same visitor.
+Hobby plan: 50,000 events a month shared across the account, 1-month
+reporting window, collection pauses at the cap.
+
+No change to retrieval, ranking, embeddings, the gate, the caps or the
+database.
 
 ## 2026-12-13: Theme toggle (supersedes "no toggle" from 2026-10-05)
 

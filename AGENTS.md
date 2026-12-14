@@ -24,6 +24,12 @@ Retrieval quality comes before UI polish.
   searches per UTC day in kb_rate_counters, whose global rows are kept
   90 days as daily totals; RATE_LIMIT=off only off Vercel (local dev
   and evals)
+- Keep-alive: GET /api/health, a daily Vercel Cron (vercel.json) that
+  runs select 1 as kb_app; needs Bearer CRON_SECRET, outside the
+  access gate and both caps, no OpenAI call
+- Analytics: Vercel Web Analytics via inject(), production only
+  (VERCEL_ENV); page views only, URLs reduced to /, /gate or /other with
+  no query or hash (lib/analytics/before-send.ts); no custom events
 - OpenAI text-embedding-3-small for the semantic and hybrid modes only
 - next.config.ts must keep agentRules: false (next dev otherwise writes to AGENTS.md)
 
