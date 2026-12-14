@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 
 import type { SearchResponse } from "@/lib/search/handler";
 
+import { HolidayGreeting } from "./holiday";
 import ThemeToggle from "./theme-toggle";
 
 // The API returns up to 50 results; the UI shows the first 10 (SPEC.md).
@@ -245,6 +246,7 @@ export default function SearchClient({ mode }: { mode: string }) {
       </header>
       <main className="page">
         <div className="intro">
+          <HolidayGreeting />
           <h1>From a messy issue to the closest article.</h1>
           <p className="lede">Help articles use IT terms. You don&apos;t have to.</p>
           <p className="helper">

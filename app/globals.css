@@ -75,7 +75,9 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Positioned so the holiday strips can sit at the bottom of the page. */
 body {
+  position: relative;
   margin: 0;
   background: var(--canvas);
   color: var(--ink);
@@ -142,7 +144,11 @@ a:hover {
 
 /* Page frame: one column, mobile first, about 640px of content on desktop. */
 
+/* position and z-index put the page above the holiday art, which sits
+   before .shell in <body>. */
 .shell {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -282,6 +288,426 @@ a:hover {
 
 .config-error {
   margin-top: 16px;
+}
+
+/* Holiday themes: one colored greeting line above the title, a tall
+   watercolor panel at the top of each side of the content column and a low
+   ground strip at the bottom of the page on each side, never behind any text.
+   The search box and results stay plain. Art and greeting colors follow the
+   active theme with the same two selector forms as the toggle: data-theme
+   when a choice is saved, else the media query. The images are bundled from
+   here (served under /_next/static), so they load on /gate without the access
+   cookie. */
+
+.holiday-greeting {
+  /* Always one line tall (the same 25.5px as before), empty on ordinary
+     days, so nothing moves. Colors pass 4.5:1 against the page (a test
+     checks): 21px at weight 600 is not large text under WCAG. */
+  min-height: 25.5px;
+  margin-bottom: 8px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 25.5px;
+}
+
+/* Each piece starts exactly at the column edge (where the title and the text
+   box start) and runs toward the page edge, so it never overlaps text and
+   never overflows the page. Its inner edge fades in along an S-curve from
+   fully transparent at the column edge, over 30% of the piece, at most
+   200px. Images are drawn at the piece's height, never above their natural
+   size, and anchored at the inner edge, so a narrower screen crops them from
+   the outer side. The width is capped at the drawn image width. Shown only
+   from 1120px wide; hidden pieces are not downloaded. */
+.holiday-art {
+  --art-fade: min(200px, 30%);
+
+  display: none;
+  position: absolute;
+  z-index: 0;
+  width: calc(50% - var(--content) / 2);
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+}
+
+.holiday-art--left {
+  right: calc(50% + var(--content) / 2);
+  background-position: right top;
+  mask-image: linear-gradient(
+    to left,
+    transparent 0,
+    rgb(0 0 0 / 0.156) calc(var(--art-fade) * 0.25),
+    rgb(0 0 0 / 0.5) calc(var(--art-fade) * 0.5),
+    rgb(0 0 0 / 0.844) calc(var(--art-fade) * 0.75),
+    #000 var(--art-fade)
+  );
+}
+
+.holiday-art--right {
+  left: calc(50% + var(--content) / 2);
+  background-position: left top;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    rgb(0 0 0 / 0.156) calc(var(--art-fade) * 0.25),
+    rgb(0 0 0 / 0.5) calc(var(--art-fade) * 0.5),
+    rgb(0 0 0 / 0.844) calc(var(--art-fade) * 0.75),
+    #000 var(--art-fade)
+  );
+}
+
+/* Sized from the screen height so the panel and the strip always fit one
+   screen together: at most 60vh + 18vh, with at least 132px clear at 600px
+   tall, the shortest screen that shows the strip (a test checks). Images are
+   1920x1080 and 2048x360, so the caps are their own heights: 60% of the
+   screen up to 1800px tall, 50% at 2160. */
+.holiday-panel {
+  --art-height: clamp(360px, 60vh, 1080px);
+
+  top: 0;
+  max-width: calc(var(--art-height) * 16 / 9);
+  height: var(--art-height);
+}
+
+/* At the bottom of the page, not of the screen: body is positioned and the
+   page is at least one screen tall, so the strips frame the footer and move
+   down with it when results show. */
+.holiday-strip {
+  --art-height: clamp(96px, 18vh, 360px);
+
+  bottom: 0;
+  max-width: calc(var(--art-height) * 256 / 45);
+  height: var(--art-height);
+}
+
+@media (min-width: 1120px) {
+  .holiday-panel {
+    display: block;
+  }
+}
+
+@media (min-width: 1120px) and (min-height: 600px) {
+  .holiday-strip {
+    display: block;
+  }
+}
+
+@keyframes holiday-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .holiday-art,
+  .holiday-greeting:not(:empty) {
+    animation: holiday-fade 300ms ease-out both;
+  }
+}
+
+.holiday-greeting[data-holiday="newyears"] {
+  color: #8d6115;
+}
+
+.holiday-greeting[data-holiday="christmas"] {
+  color: #c3333a;
+}
+
+.holiday-greeting[data-holiday="halloween"] {
+  color: #a7521b;
+}
+
+.holiday-greeting[data-holiday="easter"] {
+  color: #b53b76;
+}
+
+.holiday-greeting[data-holiday="thanksgiving"] {
+  color: #94472a;
+}
+
+.holiday-panel.holiday-art--left[data-holiday="newyears"] {
+  background-image: url("./holiday/panels/newyears-left-light.webp");
+}
+
+.holiday-panel.holiday-art--right[data-holiday="newyears"] {
+  background-image: url("./holiday/panels/newyears-right-light.webp");
+}
+
+.holiday-panel.holiday-art--left[data-holiday="christmas"] {
+  background-image: url("./holiday/panels/christmas-left-light.webp");
+}
+
+.holiday-panel.holiday-art--right[data-holiday="christmas"] {
+  background-image: url("./holiday/panels/christmas-right-light.webp");
+}
+
+.holiday-panel.holiday-art--left[data-holiday="halloween"] {
+  background-image: url("./holiday/panels/halloween-left-light.webp");
+}
+
+.holiday-panel.holiday-art--right[data-holiday="halloween"] {
+  background-image: url("./holiday/panels/halloween-right-light.webp");
+}
+
+.holiday-panel.holiday-art--left[data-holiday="easter"] {
+  background-image: url("./holiday/panels/easter-left-light.webp");
+}
+
+.holiday-panel.holiday-art--right[data-holiday="easter"] {
+  background-image: url("./holiday/panels/easter-right-light.webp");
+}
+
+.holiday-panel.holiday-art--left[data-holiday="thanksgiving"] {
+  background-image: url("./holiday/panels/thanksgiving-left-light.webp");
+}
+
+.holiday-panel.holiday-art--right[data-holiday="thanksgiving"] {
+  background-image: url("./holiday/panels/thanksgiving-right-light.webp");
+}
+
+.holiday-strip.holiday-art--left[data-holiday="newyears"] {
+  background-image: url("./holiday/strips/newyears-left-light.webp");
+}
+
+.holiday-strip.holiday-art--right[data-holiday="newyears"] {
+  background-image: url("./holiday/strips/newyears-right-light.webp");
+}
+
+.holiday-strip.holiday-art--left[data-holiday="christmas"] {
+  background-image: url("./holiday/strips/christmas-left-light.webp");
+}
+
+.holiday-strip.holiday-art--right[data-holiday="christmas"] {
+  background-image: url("./holiday/strips/christmas-right-light.webp");
+}
+
+.holiday-strip.holiday-art--left[data-holiday="halloween"] {
+  background-image: url("./holiday/strips/halloween-left-light.webp");
+}
+
+.holiday-strip.holiday-art--right[data-holiday="halloween"] {
+  background-image: url("./holiday/strips/halloween-right-light.webp");
+}
+
+.holiday-strip.holiday-art--left[data-holiday="easter"] {
+  background-image: url("./holiday/strips/easter-left-light.webp");
+}
+
+.holiday-strip.holiday-art--right[data-holiday="easter"] {
+  background-image: url("./holiday/strips/easter-right-light.webp");
+}
+
+.holiday-strip.holiday-art--left[data-holiday="thanksgiving"] {
+  background-image: url("./holiday/strips/thanksgiving-left-light.webp");
+}
+
+.holiday-strip.holiday-art--right[data-holiday="thanksgiving"] {
+  background-image: url("./holiday/strips/thanksgiving-right-light.webp");
+}
+
+:root[data-theme="dark"] .holiday-greeting[data-holiday="newyears"] {
+  color: #eabc6e;
+}
+
+:root[data-theme="dark"] .holiday-greeting[data-holiday="christmas"] {
+  color: #d7666b;
+}
+
+:root[data-theme="dark"] .holiday-greeting[data-holiday="halloween"] {
+  color: #e79a68;
+}
+
+:root[data-theme="dark"] .holiday-greeting[data-holiday="easter"] {
+  color: #d989b0;
+}
+
+:root[data-theme="dark"] .holiday-greeting[data-holiday="thanksgiving"] {
+  color: #d16d4b;
+}
+
+:root[data-theme="dark"] .holiday-panel.holiday-art--left[data-holiday="newyears"] {
+  background-image: url("./holiday/panels/newyears-left-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-panel.holiday-art--right[data-holiday="newyears"] {
+  background-image: url("./holiday/panels/newyears-right-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-panel.holiday-art--left[data-holiday="christmas"] {
+  background-image: url("./holiday/panels/christmas-left-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-panel.holiday-art--right[data-holiday="christmas"] {
+  background-image: url("./holiday/panels/christmas-right-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-panel.holiday-art--left[data-holiday="halloween"] {
+  background-image: url("./holiday/panels/halloween-left-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-panel.holiday-art--right[data-holiday="halloween"] {
+  background-image: url("./holiday/panels/halloween-right-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-panel.holiday-art--left[data-holiday="easter"] {
+  background-image: url("./holiday/panels/easter-left-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-panel.holiday-art--right[data-holiday="easter"] {
+  background-image: url("./holiday/panels/easter-right-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-panel.holiday-art--left[data-holiday="thanksgiving"] {
+  background-image: url("./holiday/panels/thanksgiving-left-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-panel.holiday-art--right[data-holiday="thanksgiving"] {
+  background-image: url("./holiday/panels/thanksgiving-right-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-strip.holiday-art--left[data-holiday="newyears"] {
+  background-image: url("./holiday/strips/newyears-left-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-strip.holiday-art--right[data-holiday="newyears"] {
+  background-image: url("./holiday/strips/newyears-right-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-strip.holiday-art--left[data-holiday="christmas"] {
+  background-image: url("./holiday/strips/christmas-left-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-strip.holiday-art--right[data-holiday="christmas"] {
+  background-image: url("./holiday/strips/christmas-right-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-strip.holiday-art--left[data-holiday="halloween"] {
+  background-image: url("./holiday/strips/halloween-left-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-strip.holiday-art--right[data-holiday="halloween"] {
+  background-image: url("./holiday/strips/halloween-right-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-strip.holiday-art--left[data-holiday="easter"] {
+  background-image: url("./holiday/strips/easter-left-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-strip.holiday-art--right[data-holiday="easter"] {
+  background-image: url("./holiday/strips/easter-right-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-strip.holiday-art--left[data-holiday="thanksgiving"] {
+  background-image: url("./holiday/strips/thanksgiving-left-dark.webp");
+}
+
+:root[data-theme="dark"] .holiday-strip.holiday-art--right[data-holiday="thanksgiving"] {
+  background-image: url("./holiday/strips/thanksgiving-right-dark.webp");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .holiday-greeting[data-holiday="newyears"] {
+    color: #eabc6e;
+  }
+
+  :root:not([data-theme]) .holiday-greeting[data-holiday="christmas"] {
+    color: #d7666b;
+  }
+
+  :root:not([data-theme]) .holiday-greeting[data-holiday="halloween"] {
+    color: #e79a68;
+  }
+
+  :root:not([data-theme]) .holiday-greeting[data-holiday="easter"] {
+    color: #d989b0;
+  }
+
+  :root:not([data-theme]) .holiday-greeting[data-holiday="thanksgiving"] {
+    color: #d16d4b;
+  }
+
+  :root:not([data-theme]) .holiday-panel.holiday-art--left[data-holiday="newyears"] {
+    background-image: url("./holiday/panels/newyears-left-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-panel.holiday-art--right[data-holiday="newyears"] {
+    background-image: url("./holiday/panels/newyears-right-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-panel.holiday-art--left[data-holiday="christmas"] {
+    background-image: url("./holiday/panels/christmas-left-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-panel.holiday-art--right[data-holiday="christmas"] {
+    background-image: url("./holiday/panels/christmas-right-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-panel.holiday-art--left[data-holiday="halloween"] {
+    background-image: url("./holiday/panels/halloween-left-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-panel.holiday-art--right[data-holiday="halloween"] {
+    background-image: url("./holiday/panels/halloween-right-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-panel.holiday-art--left[data-holiday="easter"] {
+    background-image: url("./holiday/panels/easter-left-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-panel.holiday-art--right[data-holiday="easter"] {
+    background-image: url("./holiday/panels/easter-right-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-panel.holiday-art--left[data-holiday="thanksgiving"] {
+    background-image: url("./holiday/panels/thanksgiving-left-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-panel.holiday-art--right[data-holiday="thanksgiving"] {
+    background-image: url("./holiday/panels/thanksgiving-right-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-strip.holiday-art--left[data-holiday="newyears"] {
+    background-image: url("./holiday/strips/newyears-left-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-strip.holiday-art--right[data-holiday="newyears"] {
+    background-image: url("./holiday/strips/newyears-right-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-strip.holiday-art--left[data-holiday="christmas"] {
+    background-image: url("./holiday/strips/christmas-left-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-strip.holiday-art--right[data-holiday="christmas"] {
+    background-image: url("./holiday/strips/christmas-right-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-strip.holiday-art--left[data-holiday="halloween"] {
+    background-image: url("./holiday/strips/halloween-left-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-strip.holiday-art--right[data-holiday="halloween"] {
+    background-image: url("./holiday/strips/halloween-right-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-strip.holiday-art--left[data-holiday="easter"] {
+    background-image: url("./holiday/strips/easter-left-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-strip.holiday-art--right[data-holiday="easter"] {
+    background-image: url("./holiday/strips/easter-right-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-strip.holiday-art--left[data-holiday="thanksgiving"] {
+    background-image: url("./holiday/strips/thanksgiving-left-dark.webp");
+  }
+
+  :root:not([data-theme]) .holiday-strip.holiday-art--right[data-holiday="thanksgiving"] {
+    background-image: url("./holiday/strips/thanksgiving-right-dark.webp");
+  }
 }
 
 /* Fields and the button */

@@ -1731,3 +1731,43 @@ colors now apply from `data-theme` on `<html>`, with the media query as
 the fallback when nothing is saved. A small inline script in the head
 applies the saved value before first paint. `proxy.ts`, the gate and the
 API are unchanged. No new dependencies.
+
+## 2026-12-13: Holiday themes
+
+Five holidays get a colored greeting line and two static watercolor
+panels: New Year's (Dec 30 to Jan 6), Christmas (Dec 20 to 29, greeting
+"Happy Holidays"), Halloween (Oct 25 to 31), Easter (Good Friday to
+Easter Sunday, computed) and Thanksgiving (Monday to Sunday of the week
+with the fourth Thursday of November). Dates are computed by rule in
+`getHoliday(date)` from the visitor's local date in the browser; nothing
+is sent or stored. `?holiday=<name>` previews any theme, lowercase-
+matched, and is allowed in production.
+
+**Art.** On each side of the 640px content column there is a tall
+panel at the top of the page and a low ground strip at the bottom of the
+page (it moves down with the footer when results show). Each piece starts
+exactly at the column edge and is fully transparent there, so no art is
+ever behind text at any width; its inner edge fades in along an S-curve
+over 30% of the piece, at most 200px (a CSS mask). Images are 1920x1080
+(panels) and 2048x360 (strips), static WebP with transparency, 40 files:
+left and right, light and dark, one set per holiday. Both are sized from
+the screen height, never above the images' own size: panels
+clamp(360px, 60vh, 1080px), strips clamp(96px, 18vh, 360px), so the two
+always fit one screen with space between; panels keep 60% of the screen
+up to 1800px tall and 50% at 2160. They are anchored at the inner edge,
+cropped from the outer side, and wide enough to reach the screen edge up
+to 3840x2160 and on 3440x1440. The panels fade out over their lower half
+and the strips fade in at the top. All art shows only from 1120px wide,
+and strips only from 600px tall; hidden art is not downloaded. The art
+follows the active theme and is bundled through the stylesheet so it
+loads without the access cookie. No drawing library is added.
+
+**Greeting.** 21px at weight 600, in a color per holiday taken from the
+panel art, with a light and a dark shade. 21px at 600 is not large text
+under WCAG, so each shade must pass 4.5:1 against the page (a test
+checks). The greeting line is always reserved, so nothing moves.
+
+This departs from the frozen look of 2026-10-05 on purpose: the art sits
+beside the column, and the search box and results stay plain.
+Retrieval, the API, the database and the gate are unchanged. No new
+dependencies.

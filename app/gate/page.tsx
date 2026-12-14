@@ -1,5 +1,6 @@
 import { gateEnvFrom, resolveGateConfig } from "@/lib/gate/cookie";
 
+import { HolidayGreeting } from "../holiday";
 import ThemeToggle from "../theme-toggle";
 import GateForm from "./gate-form";
 
@@ -17,6 +18,7 @@ export default function GatePage() {
       </header>
       <main className="page">
         <div className="intro">
+          <HolidayGreeting />
           <h1>From a messy issue to the closest article.</h1>
           <p className="lede">Help articles use IT terms. You don&apos;t have to.</p>
           <p className="helper">

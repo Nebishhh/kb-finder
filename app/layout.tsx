@@ -5,6 +5,7 @@ import { analyticsEnabled } from "@/lib/analytics/config";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 import Analytics from "./analytics";
+import { HolidayArt } from "./holiday";
 import "./globals.css";
 
 // next/font downloads the font at build time and serves it from this site:
@@ -40,6 +41,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body suppressHydrationWarning>
+        {/* Outside .shell, so the art is placed against the whole page. */}
+        <HolidayArt />
         <div className="shell">
           {children}
           <footer className="site-footer">
