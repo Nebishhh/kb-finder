@@ -1,0 +1,167 @@
+/* Admin stats page only. Every class starts with admin-. Only the theme's
+   existing variables are read (--canvas, --ink, --muted, --rule, --link,
+   --field, --signal); none is defined or overridden here. Recharts' own
+   classes are styled only under .admin-chart. */
+
+.admin-unavailable {
+  margin-top: 16px;
+}
+
+/* Today's two cards: side by side, stacked under 480px. */
+.admin-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.admin-card {
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.admin-card-title {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.admin-card-value {
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-card-count {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.admin-card-cap {
+  color: var(--muted);
+}
+
+.admin-meter {
+  height: 4px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--rule);
+}
+
+.admin-meter-fill {
+  height: 100%;
+  background: var(--link);
+}
+
+.admin-meter-warn {
+  background: var(--signal);
+}
+
+.admin-card-note {
+  margin-top: 8px;
+}
+
+/* One chart and its table. */
+.admin-section {
+  margin-bottom: 40px;
+}
+
+.admin-section-title {
+  margin-bottom: 12px;
+}
+
+.admin-chart {
+  height: 220px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-chart :global(.recharts-cartesian-axis-tick-value) {
+  fill: var(--muted);
+  font-size: 12px;
+}
+
+.admin-chart :global(.recharts-cartesian-axis-line) {
+  stroke: var(--rule);
+}
+
+.admin-chart :global(.recharts-tooltip-cursor) {
+  fill: var(--rule);
+  opacity: 0.6;
+}
+
+.admin-chart :global(.recharts-reference-line-line) {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.admin-chart :global(.recharts-surface:focus-visible) {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.admin-chart.admin-chart-searches :global(.recharts-bar-rectangle path) {
+  fill: var(--link);
+}
+
+.admin-chart.admin-chart-gate :global(.recharts-bar-rectangle path) {
+  fill: var(--muted);
+}
+
+.admin-tooltip {
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 13px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-details {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.admin-details summary {
+  color: var(--link);
+  cursor: pointer;
+}
+
+.admin-table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+
+.admin-table th {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.admin-table th:last-child,
+.admin-table td:last-child {
+  text-align: right;
+}
+
+@media (max-width: 479.98px) {
+  .admin-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-chart {
+    height: 200px;
+  }
+}
