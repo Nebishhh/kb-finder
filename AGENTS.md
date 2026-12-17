@@ -31,7 +31,17 @@ Retrieval quality comes before UI polish.
   (VERCEL_ENV); page views only, URLs reduced to /, /gate or /other with
   no query or hash (lib/analytics/before-send.ts); no custom events
 - OpenAI text-embedding-3-small for the semantic and hybrid modes only
-- next.config.ts must keep agentRules: false (next dev otherwise writes to AGENTS.md)
+- Admin stats: /admin/stats, read-only (searches and failed logins per
+  UTC day for 30 days, today vs the caps); the same PIN gate plus a
+  server-side checkGate on the page; one select on kb_rate_counters
+  through getPool(); not linked anywhere, noindex
+- Charts: recharts 3.11.3 with react-is 19.2.8, both pinned exactly;
+  client only, on /admin/stats only
+- next.config.ts must keep agentRules: false and
+  experimental: { agentUpgrade: false } (next dev and next build
+  otherwise write to AGENTS.md). agentUpgrade: false also turns off
+  Next's own security advisory checks, so dependency alerts come from
+  GitHub Dependabot (alerts on, automatic update PRs off)
 
 Phase 7 is complete and deployed. Planned later: query
 normalization (Phase 6).
@@ -120,6 +130,15 @@ Add commands only after they exist. Do not invent command names.
   lib/search/hybrid.ts is the only ranking code outside SQL; do not
   add another.
 - Experimental modes must be gated server-side.
+
+## Admin Stats Rules
+- react-is stays on the same exact version as react; bump them
+  together.
+- Only app/admin/stats/stats-charts.tsx imports recharts.
+- Nothing outside app/admin and lib/admin imports admin code or links
+  to /admin (tests/web/admin.isolation.unit.test.ts enforces this).
+- The page stays read-only: one select through getPool(), no writes,
+  no migrations, no pool setting changes.
 
 ## Human-Owned Files
 - Never create, edit, or delete eval/**, data/samples/urls.txt,

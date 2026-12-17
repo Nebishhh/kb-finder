@@ -1771,3 +1771,57 @@ This departs from the frozen look of 2026-10-05 on purpose: the art sits
 beside the column, and the search box and results stay plain.
 Retrieval, the API, the database and the gate are unchanged. No new
 dependencies.
+
+## 2026-12-17: Next.js 16.5.3 and zod 4.6.7
+
+Next.js 16.3.8 to 16.5.3 and zod 4.6.5 to 4.6.7, for security fixes,
+both still pinned exactly. This supersedes those two versions under
+"Pinned versions" (2026-09-30).
+
+**agentUpgrade off.** next.config.ts sets
+`experimental: { agentUpgrade: false }`, next to the existing
+`agentRules: false`. Without it, `next build` and `next dev` write a
+managed block into AGENTS.md. Both settings must stay. The same switch
+also turns off Next's own security advisory checks, so dependency
+alerts now come from GitHub Dependabot: alerts on, automatic update
+PRs off. Version bumps stay manual and pinned.
+
+## 2026-12-17: Admin stats page
+
+`/admin/stats` is a small read-only page for the owner. For the last
+30 UTC days it shows searches and failed logins per day from
+`kb_rate_counters`, and today's count against each cap.
+
+**Access.** No separate admin secret. The page shows counts only, so
+the existing shared PIN gate is enough: proxy.ts gates it like every
+page, and the page also runs `checkGate` on the server itself, like
+`/api/search`, and redirects to `/gate` before any query. Nothing
+links to it; it is reached by bookmark and sends noindex, nofollow.
+Anyone with the PIN can open it.
+
+**Data.** One read-only statement through the existing pool. No
+writes, no migration, no grant change, no pool setting change. Days
+with no row show 0. The caps are imported from lib/limits/config.ts,
+never copied. Counts include requests turned away after a cap was hit,
+and the page says so.
+
+**Charts.** Recharts 3.11.3, pinned exactly, with react-is 19.2.8
+pinned to match React, so Recharts does not pick up the react-is
+16.13.1 that prop-types brings in. The charts load through next/dynamic
+with ssr false, so Recharts stays out of the server bundle and out of
+the search and gate pages (checked in the build's client chunks). Each
+chart has a server-rendered table of the same numbers under it.
+
+**Styles.** All in app/admin/stats/admin-stats.module.css, not
+globals.css. Every class starts with `admin-`; Recharts' own classes
+are styled only under `.admin-chart`; only existing theme variables are
+read, none defined. The cap line uses --ink rather than --signal, which
+is too faint on the light background.
+
+**Rules for later work.** react-is stays on the same version as react.
+Only app/admin/stats/stats-charts.tsx imports recharts. Nothing outside
+app/admin and lib/admin imports admin code
+(tests/web/admin.isolation.unit.test.ts enforces this).
+
+Retrieval, ranking, embeddings, the gate, the caps and the database
+are unchanged.
