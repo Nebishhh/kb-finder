@@ -33,6 +33,8 @@ Personal project. Not an official university tool.
   Phase 5.
 - OpenAI text-embedding-3-small: article embeddings (offline, once)
   and query embeddings (per semantic request).
+- Recharts 3.11.3 (with react-is 19.2.8): bar charts on /admin/stats
+  only, loaded in the browser only.
 - No SQLite, no FTS5.
 
 ## Article model
@@ -385,6 +387,32 @@ the access gate never sees it. It is not confirmed that Supabase counts
 the ping as activity, and it cannot revive a project that has already
 paused (DECISIONS.md, 2026-12-13).
 
+Admin stats page: `GET /admin/stats` (`app/admin/stats/`,
+`lib/admin/`), a read-only page for the owner. Nothing links to it and
+it sends `robots: noindex, nofollow`. In order:
+
+1. Gate. proxy.ts gates it like any page. The page also calls
+   `checkGate` itself, like `/api/search`; anything but `open`
+   redirects to `/gate` and no query runs.
+2. Query. One statement through the shared kb_app pool:
+   `select kind, window_start, count from kb_rate_counters where kind
+   in ($1, $2) and window_start >= $3 order by window_start`, with the
+   two global kinds and midnight UTC 29 days before today. Days with
+   no row are filled with 0 in TypeScript. A query error shows the
+   fixed text "Stats are unavailable right now." and logs `admin stats
+   failed: <class> <code>` (errorSummary; never the message).
+3. Page. Two cards for today against `DAILY_SEARCH_CAP` and
+   `GATE_FAIL_CAP` (imported from `lib/limits/config.ts`), each with a
+   bar that turns amber at 80% of the cap and stops at 100%; a count
+   over the cap is shown as is. Two bar charts for the 30 UTC days; a
+   dashed cap line appears only when a day reaches 80% of the cap.
+   Under each chart, a closed table of the daily numbers, rendered on
+   the server, so the numbers can be read without JavaScript.
+
+Counts include requests turned away after a cap was hit (see Data
+handling). The page is force-dynamic, writes nothing and makes no
+OpenAI call.
+
 KBF02 server-side check (`lib/search/semantic.ts`):
 `kb_search_semantic` raises KBF02 only when no row exists for the
 config sha256. Before embedding, the server also reads that
@@ -436,6 +464,8 @@ next request.
   other key that started more than one day before it. The
   table's CHECK also allows per-IP kinds (`search_ip_10m`, `search_ip_day`, `gate_ip_10m`, keyed by a 64-hex
   HMAC), which the app does not use.
+  `/admin/stats` reads the last 30 days of the two global rows and
+  nothing else.
 - Error and limit logs are fixed strings plus an error class and
   code. Request bodies, query text and the password never reach a
   log.
